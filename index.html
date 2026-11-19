@@ -81,7 +81,7 @@
     .scheme .tone { font: italic 14px/1.1 var(--serif); color: var(--muted); margin-top: -3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ações */
-    .actions { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; padding: 18px 0; border-top: 1px solid var(--line); }
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; padding: 18px 0 24px; border-top: 1px solid var(--line); }
     .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
     #start, #vr { all: unset; cursor: pointer; position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 14px;
       height: 52px; padding: 0 30px; border-radius: 999px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; isolation: isolate;
@@ -103,15 +103,6 @@
     #start:not(:disabled):hover .arrow, #vr:not(:disabled):hover .arrow { transform: rotate(-45deg); }
     #hint { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
     #hint svg { color: var(--ink); }
-
-    /* faixa a deslizar */
-    .ticker { margin: 0 calc(-1 * var(--gutter)); border-top: 1px solid var(--line); overflow: hidden; white-space: nowrap; padding: 12px 0;
-      font-size: clamp(15px, 1.4vw, 20px); font-weight: 600; letter-spacing: -0.02em; user-select: none; }
-    .ticker .track { display: inline-flex; animation: ticker 38s linear infinite; }
-    .ticker span { display: inline-block; padding-right: 0.9em; }
-    .ticker span::after { content: '✱'; margin-left: 0.9em; font-weight: 400; color: var(--muted); }
-    .ticker em { font-size: 1.12em; }
-    @keyframes ticker { to { transform: translateX(-50%); } }
 
     /* entrada: as linhas sobem por trás de máscaras, em cascata */
     .rise { animation: rise 1.1s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms + 120ms); }
@@ -151,11 +142,11 @@
     @media (max-height: 780px) and (min-width: 641px) {
       .item { padding-top: 12px; padding-bottom: 14px; } .item p { font-size: 13px; }
       .swatch { aspect-ratio: 16 / 7; } .scheme .tone { display: none; }
-      .actions { padding: 12px 0; } .ticker { padding: 9px 0; }
+      .actions { padding: 12px 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       #overlay, #toast, .swatch, .arrow, #start, #vr, #start::before, #vr::before { transition: none; }
-      .rise, .fade, .ticker .track { animation: none; }
+      .rise, .fade { animation: none; }
     }
   </style>
 </head>
@@ -216,12 +207,6 @@
         </div>
       </div>
 
-      <div class="ticker" aria-hidden="true">
-        <div class="track">
-          <span>Put on your <em>headphones</em></span><span>Look around</span><span>Shapes play <em>notes</em></span><span>Four colour schemes</span><span>Hands in <em>VR</em></span>
-          <span>Put on your <em>headphones</em></span><span>Look around</span><span>Shapes play <em>notes</em></span><span>Four colour schemes</span><span>Hands in <em>VR</em></span>
-        </div>
-      </div>
     </main>
   </div>
   <button id="lock" hidden>Click to look around with the mouse again</button>
