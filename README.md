@@ -9,9 +9,9 @@ Há também um modo VR (WebXR) para o browser do Quest, com o hand tracking do o
 - `Iniciar.cmd`: instala as dependências na primeira vez (precisa do Node.js) e abre `http://localhost:5180`.
 - `Publicar.cmd`: gera a versão estática em `dist\` e pré-visualiza-a em `http://localhost:5181`. A pasta `dist\` pode ir para qualquer servidor HTTPS (o pointer lock e o AudioWorklet só funcionam em `localhost` ou HTTPS).
 
-O ecrã inicial carrega tudo antes de deixar começar: geometria e instâncias (`scene.bin`, 4,5 MB), a música (Opus 9,8 MB, ou AAC no Safari) já descodificada, as texturas e os shaders, que são compilados ao desenhar por trás do ecrã de carregamento um momento de cada fase da obra. Só então aparece o botão **Começar**, que inicia o áudio.
+O ecrã inicial carrega tudo antes de deixar começar: geometria e instâncias (`scene.bin`, 4,5 MB), a música (Opus 9,8 MB, ou AAC no Safari) já descodificada, as texturas e os shaders, que são compilados ao desenhar por trás do ecrã de carregamento um momento de cada fase da obra. Só então aparece o botão **Start the journey**, que inicia o áudio.
 
-Controlo: mover o rato olha à volta (vertical limitado a ±80°); clicar volta a prender o rato depois de `Esc`. As teclas `1` a `4` mudam o esquema de cor, com uma transição de 4 s: `1` Original (mais intenso), `2` Esmeralda (verde-água néon), `3` Néon (magenta e violeta), `4` Cidade (âmbar com acentos magenta). Cada esquema dá cor própria a cones, cristais, anéis, cometas, nevoeiro, céu e fundo (`src/theme.js`), e a composição junta uma luz de fundo na cor do esquema. Usar auscultadores: as notas vêm da direção para onde se olha (HRTF).
+Controlo: mover o rato olha à volta (vertical limitado a ±80°); clicar volta a prender o rato depois de `Esc`. As teclas `1` a `4` mudam o esquema de cor, com uma transição de 4 s: `1` Original (mais intenso), `2` Emerald (verde-água néon), `3` Neon (magenta e violeta), `4` City (âmbar com acentos magenta). Cada esquema dá cor própria a cones, cristais, anéis, cometas, nevoeiro, céu e fundo (`src/theme.js`), e a composição junta uma luz de fundo na cor do esquema. Usar auscultadores: as notas vêm da direção para onde se olha (HRTF).
 
 Opções de URL para testar: `?debug` mostra tempo, fps, desenhos e o episódio da resposta, e ativa `Espaço` (pausa) e `←`/`→` (±10 s); `?t=120` começa aos 120 s; `?scale=1` fixa a resolução interna (por omissão segue o ecrã, até 2×).
 
@@ -19,7 +19,7 @@ Opções de URL para testar: `?debug` mostra tempo, fps, desenhos e o episódio 
 
 1. No PC, abrir `Iniciar-VR.cmd`. Gera a versão estática e serve-a em HTTPS na rede local (porta 5443), porque o browser do Quest só deixa entrar em WebXR em HTTPS. Na primeira vez o Windows pode pedir para deixar o Node.js usar redes privadas: aceitar.
 2. No Quest (mesma rede Wi-Fi), abrir no browser o endereço `Network` que aparece na janela, por exemplo `https://192.168.1.20:5443`. O certificado é local, por isso o browser avisa na primeira vez: «Avançadas» → continuar.
-3. Esperar pelo carregamento e carregar em **Entrar em VR**. O botão só aparece quando o browser suporta WebXR.
+3. Esperar pelo carregamento e carregar em **Enter VR**. O botão só aparece quando o browser suporta WebXR.
 
 O que as mãos fazem, como em `Fantasynt-SilentOrbit-Synth.cmd` (`--vr --hand-snap --synth --hand-response --point-synth`):
 

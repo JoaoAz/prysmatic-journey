@@ -9,12 +9,26 @@ import { theme, SCHEMES } from './theme.js';
 import { Hands } from './hands.js';
 import { HandVisuals, snapNote, snapVelocity } from './handvisuals.js';
 import { XRPresenter } from './xr.js';
+import '@fontsource-variable/inter-tight';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 const BASE = import.meta.env.BASE_URL;
 const $ = (id) => document.getElementById(id);
-const overlay = $('overlay'), controls = $('controls'), status = $('status'), start = $('start'), hint = $('hint'), hud = $('hud');
+const overlay = $('overlay'), controls = $('controls'), status = $('status'), pct = $('pct'), start = $('start'), hint = $('hint'), hud = $('hud');
+const ARROW = '<svg class="arrow" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"/></svg>';
+const label = (button, text) => { button.innerHTML = `<span>${text}</span>${ARROW}`; };
+// O ecrã inicial sai como uma cortina que sobe e revela a cena; volta de imediato no fim.
+let leaveTimer = 0;
+function hideOverlay() {
+  if (overlay.hidden) return;
+  overlay.classList.add('leaving');
+  clearTimeout(leaveTimer);
+  leaveTimer = setTimeout(() => { overlay.hidden = true; overlay.classList.remove('leaving'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100);
+}
+function showOverlay() { clearTimeout(leaveTimer); overlay.classList.remove('leaving'); overlay.hidden = false; }
 
 // ---- preload ----
 async function fetchWithProgress(url, onProgress) {
@@ -66,6 +80,7 @@ function progress(key, fraction, text) {
   let sum = 0, all = 0;
   for (const [k, w] of Object.entries(weights)) { all += w; sum += (done[k] || 0) * w; }
   controls.style.setProperty('--p', (sum / all).toFixed(4));
+  pct.textContent = `${Math.floor((sum / all) * 100)}%`;
   if (text) status.textContent = text;
 }
 
@@ -89,7 +104,7 @@ function size() {
 
 async function preload() {
   try {
-    progress('manifest', 0, 'A carregar a cena…');
+    progress('manifest', 0, 'Loading the scene…');
     const [manifest, chords, textures] = await Promise.all([
       fetch(BASE + 'data/manifest.json').then((r) => r.json()),
       fetch(BASE + 'data/chords.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -99,13 +114,13 @@ async function preload() {
     audio = new AudioEngine();
     const audioUrl = BASE + AudioEngine.preferredUrl('audio/silent-orbit');
     const [scene, sound] = await Promise.all([
-      fetchWithProgress(BASE + 'data/scene.bin', (r, t) => progress('scene', r / t, 'A carregar a geometria e a música…')),
+      fetchWithProgress(BASE + 'data/scene.bin', (r, t) => progress('scene', r / t, 'Loading geometry and music…')),
       fetchWithProgress(audioUrl, (r, t) => progress('audio', r / t)),
     ]);
-    progress('decode', 0, 'A descodificar a música…');
+    progress('decode', 0, 'Decoding the music…');
     await audio.load(sound);
     await audio.setupSynth();
-    progress('decode', 1, 'A preparar a geometria…');
+    progress('decode', 1, 'Preparing the geometry…');
     await new Promise((r) => setTimeout(r, 0));
     data = parseScene(manifest, scene);
     world = new World(renderer, data, textures);
@@ -114,7 +129,7 @@ async function preload() {
     music = new PointMusic(chordMap);
     xr = new XRPresenter(renderer, data.C.S);
     size();
-    progress('build', 1, 'A compilar os shaders…');
+    progress('build', 1, 'Compiling shaders…');
     // Aquecimento: desenhar momentos de todas as fases cria os materiais, as instâncias e os programas
     // da GPU antes de a música começar (por trás do ecrã de carregamento).
     const end = world.playbackEnd;
@@ -125,14 +140,14 @@ async function preload() {
       progress('warm', (i + 1) / samples.length);
     }
     world.render(0, look, null);
-    progress('warm', 1, 'Pronto.');
+    progress('warm', 1, 'Ready');
     start.disabled = false;
-    start.textContent = 'Começar';
+    label(start, 'Start the journey');
     // VR só aparece quando o browser tem WebXR immersive-vr (Quest Browser, ou PC com óculos ligado).
-    if (await XRPresenter.supported()) { vrButton.hidden = false; vrButton.disabled = false; }
+    if (await XRPresenter.supported()) { label(vrButton, 'Enter VR'); vrButton.hidden = false; vrButton.disabled = false; }
   } catch (e) {
     console.error(e);
-    status.textContent = `Não foi possível carregar: ${e.message}`;
+    status.textContent = `Could not load: ${e.message}`;
   }
 }
 
@@ -168,17 +183,17 @@ async function startVR() {
     });
   } catch (e) {
     console.error(e);
-    status.textContent = `Não foi possível entrar em VR: ${e.message}`;
+    status.textContent = `Could not enter VR: ${e.message}`;
     return;
   }
-  overlay.hidden = true;
+  clearTimeout(leaveTimer); overlay.classList.remove('leaving'); overlay.hidden = true;
   if (!started || ended) { started = true; ended = false; audio.play(at); }
 }
 vrButton.addEventListener('click', startVR);
 function vrFrame(frame, pose, centre, eyes, target) {
   let t = audio.heardSeconds();
   if (t >= world.playbackEnd || audio.ended()) {
-    if (!ended) { ended = true; audio.stop(); xr.end(); overlay.hidden = false; status.textContent = 'Fim.'; start.textContent = 'Recomeçar'; }
+    if (!ended) { ended = true; audio.stop(); xr.end(); showOverlay(); status.textContent = 'The end'; label(start, 'Start again'); }
     t = world.playbackEnd - 1e-3;
   }
   const [, , w, h] = eyes[0].viewport;
@@ -198,7 +213,7 @@ function vrFrame(frame, pose, centre, eyes, target) {
 
 start.addEventListener('click', async () => {
   await audio.ctx.resume();
-  overlay.hidden = true;
+  hideOverlay();
   started = true; ended = false;
   look.yaw = 0; look.pitch = 0;
   music.reset();
@@ -212,7 +227,7 @@ const schemeButtons = SCHEMES.map((s, i) => {
   b.type = 'button';
   b.style.setProperty('--bg', '#' + s.swatch[0]); b.style.setProperty('--c1', '#' + s.swatch[1]); b.style.setProperty('--c2', '#' + s.swatch[2]);
   b.innerHTML = `<span class="swatch"></span><span class="name"><kbd>${i + 1}</kbd>${s.name}</span><span class="tone">${s.label}</span>`;
-  b.setAttribute('aria-label', `Esquema ${i + 1}: ${s.name}, ${s.label}`);
+  b.setAttribute('aria-label', `Scheme ${i + 1}: ${s.name}, ${s.label}`);
   b.addEventListener('click', () => theme.select(i));
   $('schemes').append(b);
   return b;
@@ -256,7 +271,7 @@ function frame() {
   if (t >= world.playbackEnd || audio.ended()) {
     if (!ended) {
       ended = true; audio.stop(); document.exitPointerLock?.();
-      overlay.hidden = false; status.textContent = 'Fim.'; start.textContent = 'Recomeçar';
+      showOverlay(); status.textContent = 'The end'; label(start, 'Start again');
       $('lock').hidden = true;
     }
     t = world.playbackEnd - 1e-3;
@@ -265,7 +280,7 @@ function frame() {
   if (!ended) audio.playNotes(music.update(audio.graphSeconds(), world.forward, gaze.active(now / 1000)));
   ++frames;
   if (now - fpsTime > 500) { fps = frames * 1000 / (now - fpsTime); frames = 0; fpsTime = now; }
-  if (DEBUG) hud.textContent = `t ${t.toFixed(2)} s · ${fps.toFixed(0)} fps · ${world.drawCount()} desenhos · ${SCHEMES[theme.index].name} · ${gaze.profile.describe()}`;
+  if (DEBUG) hud.textContent = `t ${t.toFixed(2)} s · ${fps.toFixed(0)} fps · ${world.drawCount()} draws · ${SCHEMES[theme.index].name} · ${gaze.profile.describe()}`;
 }
 
 // Modo de captura (testes): ?capture=t1,t2,… desenha esses tempos sem música nem interação.
