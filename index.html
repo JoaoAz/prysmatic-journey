@@ -36,11 +36,10 @@
     .top .state { justify-self: end; display: flex; align-items: baseline; gap: 10px; text-align: right; }
     .top .state[hidden] { display: none; }
     /* X para voltar ao início do portfolio (substitui o estado no canto superior direito) */
-    .fechar { justify-self: end; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid currentColor; color: var(--ink); transition: color .2s ease, transform .2s ease; }
-    .fechar::before, .fechar::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 2px; background: currentColor; }
-    .fechar::before { transform: translate(-50%, -50%) rotate(45deg); }
-    .fechar::after { transform: translate(-50%, -50%) rotate(-45deg); }
-    .fechar:hover, .fechar:focus-visible { transform: rotate(90deg); }
+    .fechar { justify-self: end; position: relative; display: block; width: 44px; height: 44px; color: var(--ink); }
+    .fechar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .fechar path { transform-origin: 22px 22px; transition: transform .25s ease; }
+    .fechar:hover path, .fechar:focus-visible path { transform: rotate(90deg); }
     #status { color: var(--muted); }
     #pct { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4ch; }
     /* A barra de carregamento é um filete a toda a largura, que enche nas cores do esquema. */
@@ -165,7 +164,7 @@
         <div class="top">
           <span class="brand">Prysmatic Journey</span>
           <span class="state" hidden><span id="status" role="status">Loading…</span><span id="pct">0%</span></span>
-          <a class="fechar" href="https://joaoazevedo.vercel.app/" aria-label="Back to start" title="Back to start"></a>
+          <a class="fechar" href="https://joaoazevedo.vercel.app/" aria-label="Back to start" title="Back to start"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 16l12 12M28 16L16 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
         </div>
         <div class="bar" aria-hidden="true"></div>
       </header>
