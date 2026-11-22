@@ -34,6 +34,13 @@
     .top .brand { font-weight: 700; letter-spacing: -0.01em; }
     .top .mid { color: var(--muted); }
     .top .state { justify-self: end; display: flex; align-items: baseline; gap: 10px; text-align: right; }
+    .top .state[hidden] { display: none; }
+    /* X para voltar ao início do portfolio (substitui o estado no canto superior direito) */
+    .fechar { justify-self: end; position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid currentColor; color: var(--muted); transition: color .2s ease, transform .2s ease; }
+    .fechar::before, .fechar::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 1.5px; background: currentColor; }
+    .fechar::before { transform: translate(-50%, -50%) rotate(45deg); }
+    .fechar::after { transform: translate(-50%, -50%) rotate(-45deg); }
+    .fechar:hover, .fechar:focus-visible { color: var(--ink); transform: rotate(90deg); }
     #status { color: var(--muted); }
     #pct { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4ch; }
     /* A barra de carregamento é um filete a toda a largura, que enche nas cores do esquema. */
@@ -158,7 +165,8 @@
         <div class="top">
           <span class="brand">Prysmatic Journey</span>
           <span class="mid">An immersive light &amp; sound piece</span>
-          <span class="state"><span id="status" role="status">Loading…</span><span id="pct">0%</span></span>
+          <span class="state" hidden><span id="status" role="status">Loading…</span><span id="pct">0%</span></span>
+          <a class="fechar" href="https://portfolio-nu-amber-86.vercel.app/" aria-label="Back to start" title="Back to start"></a>
         </div>
         <div class="bar" aria-hidden="true"></div>
       </header>
