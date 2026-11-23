@@ -162,9 +162,30 @@ document.addEventListener('mousemove', (e) => {
 });
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
-  $('lock').hidden = locked || !started || ended;
+  $('lock').hidden = locked || !started || ended || TOUCH.matches;
 });
-canvas.addEventListener('click', () => { if (started && !ended) canvas.requestPointerLock?.({ unadjustedMovement: true })?.catch?.(() => canvas.requestPointerLock()); });
+// ---- toque: arrastar o dedo no ecrã para olhar à volta (como numa foto 360°: a vista segue o dedo) ----
+const TOUCH = window.matchMedia('(hover: none) and (pointer: coarse)');
+const TOUCH_SENSITIVITY = 0.0048; // radianos por píxel CSS
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' || !started || ended) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture?.(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  look.yaw -= dx * TOUCH_SENSITIVITY;
+  look.pitch = Math.min(Math.max(look.pitch + dy * TOUCH_SENSITIVITY, -80 * Math.PI / 180), 80 * Math.PI / 180);
+  if (dx || dy) gaze?.moved(performance.now() / 1000);
+});
+const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+canvas.addEventListener('click', () => { if (TOUCH.matches) return; if (started && !ended) canvas.requestPointerLock?.({ unadjustedMovement: true })?.catch?.(() => canvas.requestPointerLock()); });
 $('lock').addEventListener('click', () => canvas.requestPointerLock());
 
 // ---- VR (WebXR): as mãos fazem o que o olhar faz no ecrã ----
@@ -179,7 +200,7 @@ async function startVR() {
     await xr.enter({
       scale: VR_SCALE,
       onFrame: vrFrame,
-      onEnd: () => { handVisuals.hide(); audio.resetListener(); size(); $('lock').hidden = !started || ended; },
+      onEnd: () => { handVisuals.hide(); audio.resetListener(); size(); $('lock').hidden = !started || ended || TOUCH.matches; },
     });
   } catch (e) {
     console.error(e);
@@ -218,7 +239,7 @@ start.addEventListener('click', async () => {
   look.yaw = 0; look.pitch = 0;
   music.reset();
   audio.play(Number(params.get('t')) || 0);
-  canvas.requestPointerLock?.();
+  if (!TOUCH.matches) canvas.requestPointerLock?.();
 });
 // ---- esquemas de cor: amostras no ecrã inicial e etiqueta breve durante a experiência ----
 const schemeButtons = SCHEMES.map((s, i) => {

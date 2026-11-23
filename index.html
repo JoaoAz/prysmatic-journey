@@ -108,7 +108,16 @@
     .arrow { width: 14px; height: 14px; flex: none; transition: transform 0.6s var(--ease); }
     #start:not(:disabled):hover .arrow, #vr:not(:disabled):hover .arrow { transform: rotate(-45deg); }
     #hint { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-    #hint svg { color: var(--ink); }
+    #hint svg, #hint-toque svg { color: var(--ink); }
+    #hint-toque { align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+    /* telemóvel/tablet (sem rato): arrastar o dedo para olhar; sem Esc nem pointer lock */
+    .so-toque { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .so-rato { display: none !important; }
+      span.so-toque { display: inline; }
+      #hint-toque { display: flex; }
+      canvas { touch-action: none; }
+    }
 
     /* entrada: as linhas sobem por trás de máscaras, em cascata */
     .rise { animation: rise 1.1s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms + 120ms); }
@@ -176,7 +185,7 @@
         </h1>
         <div class="lede fade" style="--d:3">
           <p style="margin:0">A seven-minute <em>journey</em> through light and sound. <em>Look</em> around, and every shape you rest your eyes on answers with a <em>note</em>.</p>
-          <div class="meta"><span><b>7′04″</b> runtime</span><span><b>Desktop</b> &amp; <b>VR</b></span><span><b>3D</b> audio</span></div>
+          <div class="meta"><span><b>7′04″</b> runtime</span><span><b>Desktop</b>, <b>mobile</b> &amp; <b>VR</b></span><span><b>3D</b> audio</span></div>
         </div>
       </section>
 
@@ -185,7 +194,7 @@
         <div class="item fade" style="--d:4">
           <span class="num">01</span>
           <h3>Look</h3>
-          <p>Move the mouse to look around. The shapes you look at react and play notes: marimba on the left, bells on the right.</p>
+          <p><span class="so-rato">Move the mouse to look around.</span><span class="so-toque">Drag your finger across the screen to look around, in any direction.</span> The shapes you look at react and play notes: marimba on the left, bells on the right.</p>
         </div>
         <div class="item colours fade" style="--d:5">
           <span class="num">02</span>
@@ -193,7 +202,7 @@
           <p>Switch at any time, with a smooth crossfade. Try one now.</p>
           <div class="schemes" id="schemes"></div>
         </div>
-        <div class="item fade" style="--d:6">
+        <div class="item fade so-rato" style="--d:6">
           <span class="num">03</span>
           <h3>Release <kbd>Esc</kbd></h3>
           <p>Frees the mouse. Click the screen to start looking again.</p>
@@ -210,6 +219,12 @@
             <path d="M2 9V8a6 6 0 0 1 12 0v1"/><rect x="1" y="8.5" width="3" height="4.5" rx="1"/><rect x="12" y="8.5" width="3" height="4.5" rx="1"/>
           </svg>
           <span>Best with <em>headphones</em></span>
+        </div>
+        <div id="hint-toque" class="so-toque">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.5 8h13M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2M8 1.5v13M8 1.5l-2 2M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2"/>
+          </svg>
+          <span><em>Drag</em> the screen to look around</span>
         </div>
       </div>
 
